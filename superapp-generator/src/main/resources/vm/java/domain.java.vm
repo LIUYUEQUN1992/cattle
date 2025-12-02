@@ -1,0 +1,63 @@
+package ${packageName}.domain.business;
+
+#foreach ($import in $importList)
+import ${import};
+#end
+#if($table.crud || $table.sub)
+#elseif($table.tree)
+#end
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import lombok.experimental.Accessors;
+
+import java.util.Date;
+
+
+@Data
+@ToString
+@Accessors(chain = true)
+@EqualsAndHashCode
+@TableName("`$tableName`")
+public class ${ClassName}Entity {
+
+#foreach ($column in $columns)
+    #if($column.javaField == 'id')
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private $column.javaType $column.javaField;
+    #else
+
+    private $column.javaType $column.javaField;//$column.columnComment
+    #end
+#end
+#if($table.sub)
+/** $table.subTable.functionName信息 */
+private List<${subClassName}> ${subclassName}List;
+
+#end
+#foreach ($column in $columns)
+    #if(!$table.isSuperColumn($column.javaField))
+        #if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+            #set($AttrName=$column.javaField)
+        #else
+            #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        #end
+    #end
+#end
+
+#if($table.sub)
+public List<${subClassName}> get${subClassName}List(){
+        return ${subclassName}List;
+        }
+
+public void set${subClassName}List(List<${subClassName}> ${subclassName}List)
+        {
+        this.${subclassName}List= ${subclassName}List;
+        }
+
+#end
+}

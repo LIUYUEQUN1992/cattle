@@ -1,0 +1,22 @@
+package ${packageName}.service;
+
+import java.util.List;
+
+import com.lucifer.common.domain.business.dto.${ClassName}Dto;
+import com.lucifer.common.domain.business.query.${ClassName}Query;
+
+
+public interface ${ClassName}Service {
+
+    ${ClassName}Dto select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+
+    List<${ClassName}Dto> select${ClassName}List(${ClassName}Query query);
+
+    void insert${ClassName}(${ClassName}Dto ${className});
+
+    void update${ClassName}(${ClassName}Dto ${className});
+
+    void delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+
+    void delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+}

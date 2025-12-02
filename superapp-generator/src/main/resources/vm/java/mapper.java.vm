@@ -1,0 +1,13 @@
+package ${packageName}.mapper;
+
+#if($table.sub)
+import ${packageName}.domain.${subClassName};
+#end
+import com.github.yulichang.base.MPJBaseMapper;
+import com.lucifer.common.domain.business.${ClassName}Entity;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface ${ClassName}Mapper extends MPJBaseMapper<${ClassName}Entity> {
+
+}

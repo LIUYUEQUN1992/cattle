@@ -1,0 +1,74 @@
+package ${packageName}.controller;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.lucifer.common.annotation.Log;
+import com.lucifer.common.core.controller.BaseController;
+import com.lucifer.common.core.domain.Result;
+import com.lucifer.common.enums.BusinessType;
+import com.lucifer.common.domain.business.${ClassName}Entity;
+import com.lucifer.common.domain.business.dto.${ClassName}Dto;
+import com.lucifer.common.domain.business.query.${ClassName}Query;
+import ${packageName}.service.${ClassName}Service;
+#if($table.crud || $table.sub)
+import com.lucifer.common.core.page.TableDataInfo;
+import lombok.RequiredArgsConstructor;
+import javax.validation.Valid;
+#elseif($table.tree)
+#end
+
+
+@RestController
+@RequestMapping("/${moduleName}/${businessName}")
+@RequiredArgsConstructor
+public class ${ClassName}Controller extends BaseController {
+
+    private final ${ClassName}Service ${className}Service;
+
+    @GetMapping("/list")
+    #if($table.crud || $table.sub)
+    public TableDataInfo list(${ClassName}Query query) {
+        startPage();
+        List<${ClassName}Dto> list = ${className}Service.select${ClassName}List(query);
+        return getDataTable(list);
+    }
+    #elseif($table.tree)
+        public Result list(${ClassName}Query query) {
+            List<${ClassName}Dto> list = ${className}Service.select${ClassName}List(query);
+            return success(list);
+        }
+    #end
+
+    @GetMapping(value = "/{${pkColumn.javaField}}")
+    public Result getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+        return success(${className}Service.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField}));
+    }
+
+    @Log(title = "新增${functionName}" , businessType = BusinessType.INSERT)
+    @PostMapping
+    public Result add(@Valid @RequestBody ${ClassName}Dto dto) {
+        ${className}Service.insert${ClassName}(dto);
+        return Result.success();
+    }
+
+    @Log(title = "修改${functionName}" , businessType = BusinessType.UPDATE)
+    @PutMapping
+    public Result edit(@Valid @RequestBody ${ClassName}Dto dto) {
+        ${className}Service.update${ClassName}(dto);
+        return Result.success();
+    }
+
+    @Log(title = "删除${functionName}" , businessType = BusinessType.DELETE)
+    @DeleteMapping("/{${pkColumn.javaField}s}")
+    public Result remove(@PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        ${className}Service.delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaField}s);
+        return Result.success();
+    }
+}

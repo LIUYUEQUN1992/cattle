@@ -1,0 +1,109 @@
+package ${packageName}.service.impl;
+
+import java.util.List;
+    #foreach ($column in $columns)
+        #if($column.javaField == 'createTime' || $column.javaField == 'updateTime')
+import com.lucifer.common.utils.DateUtils;
+            #break
+        #end
+    #end
+import com.lucifer.common.utils.bean.BeanUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cglib.beans.BeanCopier;
+import org.springframework.stereotype.Service;
+    #if($table.sub)
+    import java.util.ArrayList;
+
+    import com.lucifer.common.utils.StringUtils;
+    import org.springframework.transaction.annotation.Transactional;
+    import ${packageName}.domain.${subClassName};
+    #end
+import ${packageName}.mapper.${ClassName}Mapper;
+import com.lucifer.common.domain.business.${ClassName}Entity;
+import com.lucifer.common.domain.business.dto.${ClassName}Dto;
+import com.lucifer.common.domain.business.query.${ClassName}Query;
+import ${packageName}.service.${ClassName}Service;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.Assert;
+import org.springframework.util.ObjectUtils;
+
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ${ClassName}ServiceImpl implements ${ClassName}Service {
+
+    private final ${ClassName}Mapper ${className}Mapper;
+
+    @Override
+    public ${ClassName}Dto select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
+        return ${className}Mapper.selectJoinOne(${ClassName}Dto.class,
+                MPJWrappers.<${ClassName}Entity>lambdaJoin().selectAll(${ClassName}Entity.class).eq(${ClassName}Entity::getId, id));
+    }
+
+    @Override
+    public List<${ClassName}Dto> select${ClassName}List(${ClassName}Query query) {
+        return ${className}Mapper.selectJoinList(
+            ${ClassName}Dto.class,
+                MPJWrappers.<${ClassName}Entity>lambdaJoin().selectAll(${ClassName}Entity.class)
+//                        .selectAs(另外一个实体类::某个属性, ${ClassName}Dto::某个需要映射到dto的属性)
+//                        .leftJoin(另外一个实体类.class, 另外一个实体类::关联条件字段, ${ClassName}Entity::关联条件字段)
+        );
+    }
+
+    #if($table.sub)
+    @Transactional
+    #end
+    @Override
+    public void insert${ClassName}(${ClassName}Dto dto) {
+        ${ClassName}Entity entity = BeanUtils.copyBean(dto, ${ClassName}Entity.class);
+        ${className}Mapper.insert(entity);
+    }
+
+        #if($table.sub)
+        @Transactional
+        #end
+    @Override
+    public void update${ClassName}(${ClassName}Dto dto) {
+        #foreach ($column in $columns)
+            #if($column.javaField == 'updateTime')
+                ${className}.setUpdateTime(DateUtils.getNowDate());
+            #end
+        #end
+        #if($table.sub)
+                ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}())
+            ;
+            insert${subClassName}(${className});
+        #end
+        Long id = dto.getId();
+        ${ClassName}Entity entity = ${className}Mapper.selectById(id);
+        Assert.isTrue(!ObjectUtils.isEmpty(entity), "update object is null:" + id);
+        //这里可以加逻辑
+        BeanUtils.copyBean(dto, entity);
+        ${className}Mapper.updateById(entity);
+    }
+
+    #if($table.sub)
+    @Transactional
+    #end
+    @Override
+    public void delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        #if($table.sub)
+                ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
+        #end
+        ${className}Mapper.deleteBatchIds(Arrays.asList(ids));;
+    }
+
+    #if($table.sub)
+    @Transactional
+    #end
+    @Override
+    public void delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
+        #if($table.sub)
+                ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${pkColumn.javaField});
+        #end
+        ${className}Mapper.deleteById(id);
+    }
+
+}

@@ -1,0 +1,8 @@
+package ${packageName}.domain;
+import lombok.Data;
+
+
+@Data
+public class ${ClassName}Query {
+
+}
